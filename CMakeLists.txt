@@ -58,7 +58,8 @@ if(EMSCRIPTEN)
     ${embedded_library} "${kit}/lispcomp/dump.l")
   set_target_properties(utilisp PROPERTIES SUFFIX ".mjs"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/site")
-  foreach(asset index.html notebook.css notebook.js kernel.js)
+  foreach(asset index.html notebook.css notebook.js notebook-document.mjs kernel.js
+      vendor/markdown-it.esm.min.mjs vendor/markdown-it.LICENSE.txt)
     configure_file("web/${asset}" "${CMAKE_CURRENT_BINARY_DIR}/site/${asset}" COPYONLY)
   endforeach()
   foreach(notice LICENSE THIRD_PARTY_NOTICES.md)
@@ -85,6 +86,8 @@ if(BUILD_TESTING)
         COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/wasm.mjs"
           "$<TARGET_FILE:utilisp>")
       set_tests_properties(wasm PROPERTIES TIMEOUT 30)
+      add_test(NAME notebook
+        COMMAND "${NODE_EXECUTABLE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/tests/notebook.mjs")
     endif()
   else()
     add_test(NAME native

@@ -48,7 +48,11 @@ ctest --test-dir build/wasm --output-on-failure
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/wasm/site
 ```
 
-ブラウザで [ローカルのノートブック](http://127.0.0.1:8000/) を開きます。セルは同じ処理系の状態を共有します。コードはブラウザに自動保存され、再起動すると Lisp の定義と変数が初期化されます。「C を生成」で選んだセルの `.c` と `.h` をダウンロードできます。ブラウザ内のセル評価にはインタプリタを使い、生成した C のコンパイルと共有モジュールのロードはネイティブ環境で行います。
+ブラウザで [ローカルのノートブック](http://127.0.0.1:8000/) を開きます。「＋ コード」と「＋ Markdown」でセルを追加できます。Markdown セルは「プレビュー」または Shift+Enter で整形表示し、「編集」で本文に戻れます。「すべて実行」はコードセルを上から順に評価します。
+
+「ノートブックを保存」と「ノートブックを開く」は Jupyter の `.ipynb` 形式に対応します。セルの種類・順序・本文・実行結果をファイルとブラウザの自動保存に記録します。ファイルを開くと処理系が初期化されます。保存した Lisp の定義や変数はセルを実行して再作成できます。読み込んだ実行結果はテキスト部分を表示し、ほかのデータも `.ipynb` への再保存時に保持します。「Lisp を保存」はコードセルを `.l` ファイルにまとめます。 [Jupyter のノートブック形式](https://nbformat.readthedocs.io/en/latest/format_description.html)
+
+コードセルは同じ処理系の状態を共有します。「C を生成」で選んだセルの `.c` と `.h` をダウンロードできます。ブラウザ内のセル評価にはインタプリタを使い、生成した C のコンパイルと共有モジュールのロードはネイティブ環境で行います。
 
 GitHub リポジトリの **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選択すると、既定ブランチへの push で `build/wasm/site` が公開されます。 [GitHub Pages の公開元の設定](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 

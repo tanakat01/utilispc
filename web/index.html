@@ -18,25 +18,31 @@
   <main>
     <div class="toolbar" aria-label="ノートブックの操作">
       <button type="button" id="run-all" class="primary" disabled>すべて実行</button>
-      <button type="button" id="add">＋ セル</button>
-      <button type="button" id="save">Lisp を保存</button>
+      <button type="button" id="add-code">＋ コード</button>
+      <button type="button" id="add-markdown">＋ Markdown</button>
+      <button type="button" id="open-notebook">ノートブックを開く</button>
+      <button type="button" id="save-notebook">ノートブックを保存</button>
+      <button type="button" id="save-lisp">Lisp を保存</button>
       <button type="button" id="reset">処理系を再起動</button>
     </div>
-    <p class="shortcut"><kbd>Shift</kbd> + <kbd>Enter</kbd> でセルを実行</p>
-    <section id="cells" aria-label="コードセル"></section>
+    <input type="file" id="notebook-file" accept=".ipynb,application/x-ipynb+json" hidden>
+    <p class="shortcut"><kbd>Shift</kbd> + <kbd>Enter</kbd> でコードを実行、Markdown をプレビュー</p>
+    <p class="file-status" id="file-status" role="status" hidden></p>
+    <section id="cells" aria-label="ノートブックのセル"></section>
   </main>
   <template id="cell">
     <article class="cell">
       <div class="cell-header">
-        <span class="execution" aria-hidden="true">[ ]</span>
+        <span class="cell-label"></span>
         <div class="cell-actions">
           <button type="button" class="run" disabled>実行</button>
           <button type="button" class="compile" disabled>C を生成</button>
+          <button type="button" class="preview-toggle">プレビュー</button>
           <button type="button" class="delete">削除</button>
         </div>
       </div>
-      <textarea spellcheck="false" autocapitalize="off" autocomplete="off"
-        aria-label="UtiLisp コード" rows="4"></textarea>
+      <textarea spellcheck="false" autocapitalize="off" autocomplete="off" rows="4"></textarea>
+      <div class="markdown-preview" hidden></div>
       <pre class="output" role="log" hidden></pre>
       <div class="downloads" hidden></div>
     </article>
