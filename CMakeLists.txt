@@ -58,8 +58,13 @@ if(EMSCRIPTEN)
     ${embedded_library} "${kit}/lispcomp/dump.l")
   set_target_properties(utilisp PROPERTIES SUFFIX ".mjs"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/site")
-  foreach(asset index.html notebook.css notebook.js notebook-document.mjs kernel.js
-      vendor/markdown-it.esm.min.mjs vendor/markdown-it.LICENSE.txt)
+  file(GLOB katex_fonts CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/web"
+    "${CMAKE_CURRENT_SOURCE_DIR}/web/vendor/katex/fonts/*.woff2")
+  foreach(asset index.html notebook.css notebook.js notebook-document.mjs notebook-math.mjs kernel.js
+      vendor/markdown-it.esm.min.mjs vendor/markdown-it.LICENSE.txt
+      vendor/mdit-tex.mjs vendor/mdit-helper.mjs vendor/mdit-math.LICENSE.txt
+      vendor/katex/katex.mjs vendor/katex/katex.min.css
+      vendor/katex/LICENSE.txt vendor/katex/fonts/OFL.txt ${katex_fonts})
     configure_file("web/${asset}" "${CMAKE_CURRENT_BINARY_DIR}/site/${asset}" COPYONLY)
   endforeach()
   foreach(notice LICENSE THIRD_PARTY_NOTICES.md)

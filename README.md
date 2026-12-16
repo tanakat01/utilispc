@@ -48,7 +48,17 @@ ctest --test-dir build/wasm --output-on-failure
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/wasm/site
 ```
 
-ブラウザで [ローカルのノートブック](http://127.0.0.1:8000/) を開きます。「＋ コード」と「＋ Markdown」でセルを追加できます。Markdown セルは「プレビュー」または Shift+Enter で整形表示し、「編集」で本文に戻れます。「すべて実行」はコードセルを上から順に評価します。
+ブラウザで [ローカルのノートブック](http://127.0.0.1:8000/) を開きます。「＋ コード」と「＋ テキスト」は選択中のセルの下に追加します。セルの右上にある **↑／↓** で順序を変更でき、移動後の順序が自動保存、`.ipynb`、Lisp の書き出しに反映されます。「すべて実行」はコードセルを表示順に評価します。
+
+コードはセル左の **▶** または **⌘／Ctrl+Enter** でその場で実行でき、**Shift+Enter** なら実行後に次のセルへ進みます。テキストセルはダブルクリックまたは「編集」で Markdown を編集でき、入力中にプレビューが更新されます。Shift+Enter で整形表示して次のセルへ進みます。 [Google Colab の操作ガイド](https://colab.research.google.com/notebooks/basic_features_overview.ipynb?hl=en-GB)
+
+Markdown には `$ x_0 = x_1 + 1$` のようにインライン数式を記述できます。別行立ての数式は次のように `$$` で囲みます。数式は KaTeX で描画し、`.ipynb` には LaTeX の原文が入ります。ドル記号そのものは `\$` と書けます。
+
+```text
+$$
+\frac{1}{n}\sum_{i=1}^{n} x_i
+$$
+```
 
 「ノートブックを保存」と「ノートブックを開く」は Jupyter の `.ipynb` 形式に対応します。セルの種類・順序・本文・実行結果をファイルとブラウザの自動保存に記録します。ファイルを開くと処理系が初期化されます。保存した Lisp の定義や変数はセルを実行して再作成できます。読み込んだ実行結果はテキスト部分を表示し、ほかのデータも `.ipynb` への再保存時に保持します。「Lisp を保存」はコードセルを `.l` ファイルにまとめます。 [Jupyter のノートブック形式](https://nbformat.readthedocs.io/en/latest/format_description.html)
 

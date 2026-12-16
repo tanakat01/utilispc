@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 import test from 'node:test';
 import { createCell, createNotebook, parseNotebook, textOutput } from '../web/notebook-document.mjs';
+import notebookMath from '../web/notebook-math.mjs';
+import MarkdownIt from '../web/vendor/markdown-it.esm.min.mjs';
 
 globalThis.crypto ??= webcrypto;
 
@@ -47,4 +49,24 @@ test('renders text, retains error line breaks, and skips HTML-only output', () =
     { output_type: 'execute_result', data: { 'text/plain': 'result' } },
     { output_type: 'error', traceback: ['line 1', 'line 2'] },
   ]), 'ready\n42\nresult\nline 1\nline 2\n');
+});
+
+test('Markdown renders inline and display equations with preserved LaTeX', () => {
+  const markdown = new MarkdownIt({ html: false }).use(notebookMath);
+  const html = markdown.render('式は $ x_0 = x_1 + 1$ です。\n\n$$\n\\frac{1}{2}\n$$\n');
+  assert.match(html, /<msub>/);
+  assert.match(html, /x_0 = x_1 \+ 1/);
+  assert.match(html, /class="katex-display"/);
+  assert.match(html, /<mfrac>/);
+  assert.match(markdown.render(String.raw`別の書き方は \(x^2\) です。`), /<msup>/);
+});
+
+test('leaves literal dollars and code intact, and confines invalid or untrusted TeX', () => {
+  const markdown = new MarkdownIt({ html: false }).use(notebookMath);
+  const html = markdown.render('\\$5 と `$x=1$`\n\n```\n$$ 1+1 $$\n```\n');
+  assert.doesNotMatch(html, /class="katex/);
+  assert.match(html, /\$5/);
+  assert.match(html, /<code>\$x=1\$<\/code>/);
+  assert.match(markdown.render(String.raw`$\frac{1}$ のあと $2+3$。`), /class="katex-error".*class="katex"/s);
+  assert.doesNotMatch(markdown.render(String.raw`$\href{javascript:alert(1)}{link}$`), /href=/);
 });

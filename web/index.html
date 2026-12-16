@@ -5,44 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>UtiLisp/C Notebook</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
   <link rel="stylesheet" href="./notebook.css">
   <script type="module" src="./notebook.js"></script>
 </head>
 <body>
   <header class="bar">
     <div class="bar-content">
-      <h1><span>UtiLisp/C</span> Notebook</h1>
+      <div class="notebook-heading">
+        <h1><span>UtiLisp/C</span> Notebook</h1>
+        <span class="notebook-name" id="notebook-name"></span>
+      </div>
       <div class="kernel-status" id="status" role="status">処理系を起動中</div>
+    </div>
+    <div class="toolbar-shell">
+      <div class="toolbar" role="group" aria-label="ノートブックの操作">
+        <div class="toolbar-group">
+          <button type="button" id="add-code">＋ コード</button>
+          <button type="button" id="add-markdown" title="Markdown セルを追加">＋ テキスト</button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" id="run-all" class="primary" disabled>すべて実行</button>
+          <button type="button" id="reset">処理系を再起動</button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" id="open-notebook">ノートブックを開く</button>
+          <button type="button" id="save-notebook">ノートブックを保存</button>
+          <button type="button" id="save-lisp">Lisp を保存</button>
+        </div>
+      </div>
     </div>
   </header>
   <main>
-    <div class="toolbar" aria-label="ノートブックの操作">
-      <button type="button" id="run-all" class="primary" disabled>すべて実行</button>
-      <button type="button" id="add-code">＋ コード</button>
-      <button type="button" id="add-markdown">＋ Markdown</button>
-      <button type="button" id="open-notebook">ノートブックを開く</button>
-      <button type="button" id="save-notebook">ノートブックを保存</button>
-      <button type="button" id="save-lisp">Lisp を保存</button>
-      <button type="button" id="reset">処理系を再起動</button>
-    </div>
     <input type="file" id="notebook-file" accept=".ipynb,application/x-ipynb+json" hidden>
-    <p class="shortcut"><kbd>Shift</kbd> + <kbd>Enter</kbd> でコードを実行、Markdown をプレビュー</p>
+    <p class="shortcut"><kbd>Shift</kbd> + <kbd>Enter</kbd> でコードを実行・テキストを整形し、次のセルへ</p>
     <p class="file-status" id="file-status" role="status" hidden></p>
     <section id="cells" aria-label="ノートブックのセル"></section>
   </main>
   <template id="cell">
-    <article class="cell">
+    <article class="cell" tabindex="-1">
       <div class="cell-header">
         <span class="cell-label"></span>
         <div class="cell-actions">
-          <button type="button" class="run" disabled>実行</button>
           <button type="button" class="compile" disabled>C を生成</button>
-          <button type="button" class="preview-toggle">プレビュー</button>
+          <button type="button" class="preview-toggle">完了</button>
+          <button type="button" class="move-up" aria-label="セルを上へ移動" title="セルを上へ移動">↑</button>
+          <button type="button" class="move-down" aria-label="セルを下へ移動" title="セルを下へ移動">↓</button>
           <button type="button" class="delete">削除</button>
         </div>
       </div>
-      <textarea spellcheck="false" autocapitalize="off" autocomplete="off" rows="4"></textarea>
-      <div class="markdown-preview" hidden></div>
+      <div class="cell-body">
+        <div class="run-gutter" hidden>
+          <button type="button" class="run" aria-label="実行" title="セルを実行" disabled>▶</button>
+        </div>
+        <textarea spellcheck="false" autocapitalize="off" autocomplete="off" rows="4"></textarea>
+        <div class="markdown-preview" hidden></div>
+      </div>
       <pre class="output" role="log" hidden></pre>
       <div class="downloads" hidden></div>
     </article>

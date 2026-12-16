@@ -1,9 +1,11 @@
 import { createCell, createNotebook, notebookText, parseNotebook, textOutput } from './notebook-document.mjs';
+import notebookMath from './notebook-math.mjs';
 import MarkdownIt from './vendor/markdown-it.esm.min.mjs';
 
 const cells = document.querySelector('#cells');
 const status = document.querySelector('#status');
 const fileStatus = document.querySelector('#file-status');
+const notebookName = document.querySelector('#notebook-name');
 const runAll = document.querySelector('#run-all');
 const reset = document.querySelector('#reset');
 const addCode = document.querySelector('#add-code');
@@ -22,7 +24,7 @@ const starters = [
   '(factorial 25)',
 ];
 
-const markdown = new MarkdownIt({ html: false });
+const markdown = new MarkdownIt({ html: false }).use(notebookMath);
 const renderImage = markdown.renderer.rules.image;
 markdown.renderer.rules.image = (tokens, index, options, env, renderer) => {
   const token = tokens[index];
@@ -83,6 +85,8 @@ function updateButtons() {
     const { metadata } = cellData.get(view);
     view.querySelector('.run').disabled = !ready || busy;
     view.querySelector('.compile').disabled = !ready || busy;
+    view.querySelector('.move-up').disabled = busy || !view.previousElementSibling;
+    view.querySelector('.move-down').disabled = busy || !view.nextElementSibling;
     view.querySelector('.delete').disabled = busy || metadata.editable === false || metadata.deletable === false;
     view.querySelector('textarea').readOnly = busy || metadata.editable === false;
   }
@@ -144,17 +148,19 @@ function showExecution(view, cell) {
   showOutput(view, textOutput(cell.outputs), cell.outputs.some(({ output_type }) => output_type === 'error'));
 }
 
+function renderMarkdown(view) {
+  const preview = view.querySelector('.markdown-preview');
+  const cell = cellData.get(view);
+  preview.innerHTML = markdown.render(cell.source, { attachments: cell.attachments });
+  preview.hidden = !cell.source.trim() && view.dataset.editing === 'true';
+}
+
 function showMarkdown(view, previewing) {
   const editor = view.querySelector('textarea');
-  const preview = view.querySelector('.markdown-preview');
-  const toggle = view.querySelector('.preview-toggle');
-  if (previewing) {
-    const cell = cellData.get(view);
-    preview.innerHTML = markdown.render(cell.source, { attachments: cell.attachments });
-  }
+  view.dataset.editing = String(!previewing);
   editor.hidden = previewing;
-  preview.hidden = !previewing;
-  toggle.textContent = previewing ? '編集' : 'プレビュー';
+  view.querySelector('.preview-toggle').textContent = previewing ? '編集' : '完了';
+  renderMarkdown(view);
   if (!previewing) editor.focus();
 }
 
@@ -187,40 +193,56 @@ function createCellView(cell) {
   const run = view.querySelector('.run');
   const compile = view.querySelector('.compile');
   const previewToggle = view.querySelector('.preview-toggle');
+  const moveUp = view.querySelector('.move-up');
+  const moveDown = view.querySelector('.move-down');
   const isCode = cell.cell_type === 'code';
   const isMarkdown = cell.cell_type === 'markdown';
   cellData.set(view, cell);
   view.dataset.type = cell.cell_type;
   editor.value = cell.source;
   editor.setAttribute('aria-label', isCode ? 'UtiLisp コード' : isMarkdown ? 'Markdown テキスト' : 'Raw テキスト');
-  run.hidden = compile.hidden = !isCode;
+  view.querySelector('.run-gutter').hidden = compile.hidden = !isCode;
   previewToggle.hidden = !isMarkdown;
   if (isCode) {
     showExecution(view, cell);
   } else {
     view.querySelector('.cell-label').textContent = isMarkdown ? 'Markdown' : 'Raw';
   }
+  if (isMarkdown) {
+    view.dataset.editing = 'true';
+    view.querySelector('.markdown-preview').addEventListener('dblclick', () => {
+      if (editor.hidden) showMarkdown(view, false);
+    });
+  }
 
   view.addEventListener('focusin', () => selectCell(view));
   view.addEventListener('pointerdown', () => selectCell(view));
   editor.addEventListener('input', () => {
     cell.source = editor.value;
+    if (isMarkdown) renderMarkdown(view);
     markChanged();
   });
-  editor.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || !event.shiftKey || event.isComposing) return;
+  view.addEventListener('keydown', async (event) => {
+    if (event.target !== editor && event.target !== view) return;
+    if (event.key !== 'Enter' || event.isComposing || event.altKey) return;
+    const modified = event.metaKey || event.ctrlKey;
+    const advance = event.shiftKey && !modified;
+    if (!advance && !(modified && !event.shiftKey)) return;
     if (isMarkdown) {
       event.preventDefault();
       showMarkdown(view, true);
-      previewToggle.focus();
+      if (advance) focusNextCell(view);
+      else previewToggle.focus();
     } else if (isCode) {
       event.preventDefault();
-      if (!run.disabled) execute(view);
+      if (!run.disabled && await execute(view) && advance && activeCell === view) focusNextCell(view);
     }
   });
   run.addEventListener('click', () => execute(view));
   compile.addEventListener('click', () => execute(view, 'compile'));
   previewToggle.addEventListener('click', () => showMarkdown(view, !editor.hidden));
+  moveUp.addEventListener('click', () => moveCell(view, -1, moveUp, moveDown));
+  moveDown.addEventListener('click', () => moveCell(view, 1, moveDown, moveUp));
   view.querySelector('.delete').addEventListener('click', () => {
     const nextCell = view.nextElementSibling ?? view.previousElementSibling;
     clearFiles(view);
@@ -236,6 +258,26 @@ function createCellView(cell) {
     markChanged();
   });
   return view;
+}
+
+function moveCell(view, offset, button, fallback) {
+  const adjacent = offset < 0 ? view.previousElementSibling : view.nextElementSibling;
+  const cell = cellData.get(view);
+  const index = notebook.cells.indexOf(cell);
+  notebook.cells.splice(index, 1);
+  notebook.cells.splice(index + offset, 0, cell);
+  cells.insertBefore(view, offset < 0 ? adjacent : adjacent.nextElementSibling);
+  selectCell(view);
+  updateButtons();
+  (button.disabled ? fallback : button).focus();
+  markChanged();
+}
+
+function focusNextCell(view) {
+  const next = view.nextElementSibling;
+  if (next) next.focus();
+  else if (!addCode.disabled) insertCell('code');
+  else view.focus();
 }
 
 function insertCell(type) {
@@ -360,6 +402,7 @@ fileInput.addEventListener('change', async () => {
     replaceCellViews(next);
     notebook = next;
     filename = /\.ipynb$/i.test(file.name) ? file.name : file.name + '.ipynb';
+    notebookName.textContent = filename;
     dirty = false;
     startKernel();
     if (saveLocally()) setFileStatus(`${filename} を読み込みました`);
@@ -382,5 +425,6 @@ saveLisp.addEventListener('click', () => {
   download(filename.replace(/\.ipynb$/i, '') + '.l', source + '\n');
 });
 reset.addEventListener('click', startKernel);
+notebookName.textContent = filename;
 replaceCellViews(notebook);
 startKernel();
