@@ -2,6 +2,8 @@
 
 UtiLisp/C 1.15 を現代の macOS・Linux と WebAssembly に移植した版です。添付版の C 処理系と、Lisp で書かれた Lisp-to-C コンパイラを使用しています。Lisp の fixnum は従来どおり符号付き 28 ビットで、一般の整数演算では bignum への昇格が使われます。
 
+[ブラウザで UtiLisp/C Notebook を開く](https://tanakat01.github.io/utilispc/)
+
 ## ネイティブ版
 
 CMake 3.18 以降と C コンパイラが必要です。
