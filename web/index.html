@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>UtiLisp/C Notebook</title>
+  <link rel="stylesheet" href="./notebook.css">
+  <script type="module" src="./notebook.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-content">
+      <h1><span>UtiLisp/C</span> Notebook</h1>
+      <div class="kernel-status" id="status" role="status">処理系を起動中</div>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar" aria-label="ノートブックの操作">
+      <button type="button" id="run-all" class="primary" disabled>すべて実行</button>
+      <button type="button" id="add">＋ セル</button>
+      <button type="button" id="save">Lisp を保存</button>
+      <button type="button" id="reset">処理系を再起動</button>
+    </div>
+    <p class="shortcut"><kbd>Shift</kbd> + <kbd>Enter</kbd> でセルを実行</p>
+    <section id="cells" aria-label="コードセル"></section>
+  </main>
+  <template id="cell">
+    <article class="cell">
+      <div class="cell-header">
+        <span class="execution" aria-hidden="true">[ ]</span>
+        <div class="cell-actions">
+          <button type="button" class="run" disabled>実行</button>
+          <button type="button" class="compile" disabled>C を生成</button>
+          <button type="button" class="delete">削除</button>
+        </div>
+      </div>
+      <textarea spellcheck="false" autocapitalize="off" autocomplete="off"
+        aria-label="UtiLisp コード" rows="4"></textarea>
+      <pre class="output" role="log" hidden></pre>
+      <div class="downloads" hidden></div>
+    </article>
+  </template>
+</body>
+</html>

@@ -1,0 +1,17 @@
+#ifndef UTILISP_CONFIG_H
+#define UTILISP_CONFIG_H
+
+#define HAVE_ALLOCA_H 1
+#define HAVE_FCNTL_H 1
+#define HAVE_MEMMOVE 1
+#define HAVE_SYS_FILE_H 1
+#define HAVE_SYS_TIME_H 1
+#define HAVE_SYS_WAIT_H 1
+#define HAVE_UNISTD_H 1
+#define NO_MMAP_STACK_CHECK 1
+
+#ifndef __EMSCRIPTEN__
+#define HAVE_DLOPEN 1
+#endif
+
+#endif

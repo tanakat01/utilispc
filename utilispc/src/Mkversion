@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "char *version_string = \"version $Name: not supported by cvs2svn $ `uname -sr` (`uname -m`)\";" > version.c
